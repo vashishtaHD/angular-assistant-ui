@@ -7,6 +7,10 @@ headless directives and components that you compose with your own markup and CSS
 `angular-assistant-ui/ui` entry is a styled kit that drops in, and `angular-assistant-ui/mastra`
 connects it to a [Mastra](https://mastra.ai) server.
 
+[![The demo chat app: a weather tool card, a tool call approved inline, reasoning with highlighted code, thread history and dark mode](https://raw.githubusercontent.com/vashishtaHD/angular-assistant-ui/main/assets/demo.gif)](https://vashishtahd.github.io/angular-assistant-ui/)
+
+**[Try the live demo](https://vashishtahd.github.io/angular-assistant-ui/)**: it runs in your browser, with no API key.
+
 ## Quick start
 
 Install the package and the peers of the styled kit and the AI SDK runtime:
