@@ -22,7 +22,16 @@ export interface RuntimeConfig {
    * sign-in and provides `MASTRA_AUTH` itself.
    */
   authToken?: string;
+  /**
+   * Runs the demo with no server or model: an in-browser mock of the Mastra server streams
+   * scripted replies (see `offline/offline-mastra.ts`). `mastraUrl` is then ignored. Used by the
+   * hosted demo.
+   */
+  offline?: boolean;
 }
+
+/** The base URL the offline demo's in-browser mock server answers. */
+export const OFFLINE_MASTRA_URL = 'https://mastra.offline';
 
 /** Used when `/config.json` is missing or does not set a value. */
 export const DEFAULT_RUNTIME_CONFIG: RuntimeConfig = {
@@ -56,9 +65,11 @@ const isHttpUrl = (value: string) => {
 
 /**
  * Validates a parsed `/config.json`. `mastraUrl` must be an absolute http(s) URL (a trailing
- * slash is dropped), `agentId` a path-safe name and `authToken` a string. In development a missing
- * key takes its default; in production `mastraUrl` and `agentId` are required, so a deployment
- * never silently talks to `localhost`. Throws a {@link RuntimeConfigError} naming every problem.
+ * slash is dropped), `agentId` a path-safe name, `authToken` a string and `offline` a boolean. In
+ * development a missing key takes its default; in production `mastraUrl` and `agentId` are
+ * required, so a deployment never silently talks to `localhost`. With `offline: true` neither is
+ * required: `mastraUrl` becomes {@link OFFLINE_MASTRA_URL} and `agentId` defaults as in
+ * development. Throws a {@link RuntimeConfigError} naming every problem.
  */
 export function parseRuntimeConfig(raw: unknown, mode: RuntimeConfigMode): RuntimeConfig {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
@@ -66,6 +77,16 @@ export function parseRuntimeConfig(raw: unknown, mode: RuntimeConfigMode): Runti
   }
   const record = raw as Record<string, unknown>;
   const problems: string[] = [];
+  const offline = record['offline'];
+  if (offline !== undefined && typeof offline !== 'boolean') {
+    problems.push('offline must be true or false');
+  }
+  if (offline === true) {
+    const offlineRecord = { ...record, mastraUrl: OFFLINE_MASTRA_URL, offline: undefined };
+    const config = parseRuntimeConfig(offlineRecord, { production: false });
+    if (problems.length > 0) throw new RuntimeConfigError(problems);
+    return { ...config, offline: true };
+  }
   /** The key's value, its default in development, or `undefined` (reported) in production. */
   const required = (key: 'mastraUrl' | 'agentId'): unknown => {
     if (record[key] !== undefined) return record[key];
@@ -108,9 +129,11 @@ export class RuntimeConfigStore {
    * Fetches and validates `url` ({@link parseRuntimeConfig}). An invalid file always rejects. A
    * missing or unreadable file rejects in production; in development it logs a warning and keeps
    * the localhost defaults. A rejection stops the app's bootstrap (see {@link renderStartupError}).
+   * The default URL is relative, so it resolves against `<base href>` (the demo may be served
+   * under a path, as on GitHub Pages). An offline config installs the in-browser mock server.
    */
   async load(
-    url = '/config.json',
+    url = 'config.json',
     mode: RuntimeConfigMode = { production: !isDevMode() },
   ): Promise<void> {
     let raw: unknown;
@@ -126,6 +149,11 @@ export class RuntimeConfigStore {
       return;
     }
     this.config = parseRuntimeConfig(raw, mode);
+    if (this.config.offline) {
+      // Loaded lazily, so the mock server stays out of the bundle of a server-backed deployment.
+      const { installOfflineMastra } = await import('./offline/offline-mastra');
+      installOfflineMastra(this.config.mastraUrl, this.config.agentId);
+    }
   }
 }
 

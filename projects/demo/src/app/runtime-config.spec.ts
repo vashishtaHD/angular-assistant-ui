@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_RUNTIME_CONFIG,
+  OFFLINE_MASTRA_URL,
   RuntimeConfigError,
   RuntimeConfigStore,
   mastraAuthFromConfig,
@@ -59,6 +60,32 @@ describe('parseRuntimeConfig', () => {
       parseRuntimeConfig({ mastraUrl: 'https://api.example.com' }, { production: true }),
     ).toThrow(/agentId is required in a production build/);
   });
+
+  it('needs no server settings for an offline config, also in production', () => {
+    expect(parseRuntimeConfig({ offline: true }, { production: true })).toEqual({
+      mastraUrl: OFFLINE_MASTRA_URL,
+      agentId: 'chatAgent',
+      offline: true,
+    });
+    expect(
+      parseRuntimeConfig(
+        { offline: true, mastraUrl: 'https://ignored.example.com', agentId: 'a1' },
+        { production: true },
+      ),
+    ).toEqual({ mastraUrl: OFFLINE_MASTRA_URL, agentId: 'a1', offline: true });
+    expect(
+      parseRuntimeConfig(
+        { offline: false, mastraUrl: 'https://api.example.com', agentId: 'a1' },
+        { production: true },
+      ),
+    ).toEqual({ mastraUrl: 'https://api.example.com', agentId: 'a1' });
+    expect(() => parseRuntimeConfig({ offline: 'yes' }, { production: false })).toThrow(
+      /offline must be true or false/,
+    );
+    expect(() =>
+      parseRuntimeConfig({ offline: true, agentId: '../x' }, { production: true }),
+    ).toThrow(/agentId must be/);
+  });
 });
 
 describe('RuntimeConfigStore.load', () => {
@@ -70,6 +97,26 @@ describe('RuntimeConfigStore.load', () => {
     serve(200, { mastraUrl: 'https://api.example.com', agentId: 'a1' });
     await store().load('/config.json', { production: true });
     expect(store().config).toEqual({ mastraUrl: 'https://api.example.com', agentId: 'a1' });
+  });
+
+  it('installs the in-browser mock server for an offline config', async () => {
+    const realFetch = globalThis.fetch;
+    try {
+      serve(200, { offline: true });
+      await store().load('config.json', { production: true });
+      expect(store().config).toEqual({
+        mastraUrl: OFFLINE_MASTRA_URL,
+        agentId: 'chatAgent',
+        offline: true,
+      });
+      const response = await globalThis.fetch(
+        `${OFFLINE_MASTRA_URL}/api/memory/threads?agentId=chatAgent&resourceId=dev-user`,
+      );
+      expect(response.ok).toBe(true);
+      expect(await response.text()).toContain('Angular signals in one paragraph');
+    } finally {
+      globalThis.fetch = realFetch;
+    }
   });
 
   it('fails startup in production when the file is missing, instead of using localhost', async () => {
