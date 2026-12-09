@@ -31,6 +31,9 @@ updates:
       # held to 5.5.x patches; raise it by hand together with the Angular floor.
       - dependency-name: 'typescript'
         update-types: ['version-update:semver-minor']
+      # Analog 1.20.2+ imports `defaultClientConditions` from Vite 6, but Vitest 3.2 here runs on
+      # Vite 5, so Analog is pinned at 1.20.1; raise it by hand together with Vite.
+      - dependency-name: '@analogjs/*'
       # Pinned exactly: angular-assistant-ui/mastra vendors code from this version, so raising it
       # means re-vendoring (see docs/porting.md).
       - dependency-name: '@assistant-ui/ai-sdk'
