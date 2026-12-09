@@ -12,6 +12,14 @@
 
 ## The UX of ChatGPT in your Angular app
 
+<p align="center">
+  <a href="https://vashishtahd.github.io/angular-assistant-ui/"><img src="assets/demo.gif" width="860" alt="The demo chat app: a weather tool card, a tool call approved inline, reasoning with highlighted code, thread history and dark mode"></a>
+</p>
+
+<p align="center">
+  <a href="https://vashishtahd.github.io/angular-assistant-ui/"><b>Try the live demo</b></a>: it runs in your browser, with no API key.
+</p>
+
 **angular-assistant-ui** is an Angular port of [assistant-ui](https://github.com/assistant-ui/assistant-ui).
 It gives you production-grade AI chat in Angular 18.2 to 22, with Zone.js or zoneless. It runs on
 upstream's framework-agnostic packages (`@assistant-ui/core`, `store` and `tap`), so state, runtimes and
@@ -268,7 +276,14 @@ the thread list.
 ## Try the demo
 
 The demo is a full chat app: sidebar, threads, markdown with Shiki, approvals, ask-user, attachments,
-a weather tool card and dark mode. It runs against the reference Mastra server.
+a weather tool card and dark mode.
+
+**[Live demo](https://vashishtahd.github.io/angular-assistant-ui/)**: the demo in offline mode. A mock Mastra server runs in your browser and
+streams scripted replies, so it needs no key or server, and the UI is the real library. Try "What's
+the weather in Tokyo?", "Book a meeting tomorrow at 3pm", "Help me plan a trip" or "Write a
+TypeScript debounce function".
+
+To chat with a real model, run it locally against the reference Mastra server:
 
 ```bash
 npm ci

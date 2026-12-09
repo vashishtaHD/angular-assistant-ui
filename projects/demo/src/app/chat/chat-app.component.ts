@@ -1,10 +1,11 @@
 // Original angular-assistant-ui demo composition (no code copied). It composes the kit ports of
 // packages/ui/src/components/react/assistant-ui/elements/threadlist-sidebar.aui.tsx and thread.aui.tsx @ 7d74276,
 // a Thread inside a ThreadListSidebar.
-import { ChangeDetectionStrategy, Component, Directive, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Directive, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuiProviderDirective, injectAuiState, registerToolUI } from 'angular-assistant-ui';
 import { AuiThreadComponent, AuiThreadListSidebarComponent } from 'angular-assistant-ui/ui';
+import { RUNTIME_CONFIG } from '../runtime-config';
 import { injectDemoAuiConfig } from './demo-aui-config';
 import { ThemeToggleComponent } from './theme';
 import { ToastsComponent } from './toast';
@@ -70,6 +71,14 @@ export class ThreadTitleComponent {
             style="border-color: var(--aui-border)"
           >
             <aui-demo-thread-title class="flex-1" />
+            @if (offline) {
+              <span
+                class="rounded-full border px-2 py-0.5 text-xs opacity-80"
+                style="border-color: var(--aui-border)"
+                title="No model or server: a mock Mastra server in your browser streams scripted replies."
+                >Offline demo · scripted replies</span
+              >
+            }
             <aui-demo-theme-toggle />
           </header>
           <aui-thread
@@ -87,4 +96,6 @@ export class ChatAppComponent {
   protected readonly config = injectDemoAuiConfig();
   /** Whether the wide-screen sidebar is collapsed. */
   protected readonly collapsed = signal(false);
+  /** Whether replies are scripted (the hosted offline demo). */
+  protected readonly offline = inject(RUNTIME_CONFIG).offline === true;
 }

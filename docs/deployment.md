@@ -43,20 +43,33 @@ environment. Serve a different file per environment:
 | --- | --- | --- |
 | `mastraUrl` | `http://localhost:4111` | The Mastra server origin (and optional path prefix), used for the chat, history and thread routes |
 | `agentId` | `chatAgent` | The agent to chat with; its chat route is `<mastraUrl>/chat/<agentId>` |
+| `offline` | `false` | `true` runs the demo with no server or model: an in-browser mock of the Mastra server streams scripted replies (see [Offline demo](#offline-demo-github-pages)). `mastraUrl` is then ignored and not required |
 | `authToken` | (none) | Optional bearer token sent as `Authorization: Bearer <token>` for the server's `jwt` mode. Leave it empty in `dev` mode, where no header is sent. `config.json` is public, so use it only for a shared test token; a real app gets a per-user token from its sign-in and provides `MASTRA_AUTH` itself ([mastra.md](mastra.md#auth-modes)). |
 
 The file is validated at startup: `mastraUrl` must be an absolute `http(s)` URL, `agentId` a
-name of letters, digits, `-` or `_`, and `authToken` a string. A production build requires
-`mastraUrl` and `agentId`; only a development build (`ng serve`) lets keys the file leaves out
+name of letters, digits, `-` or `_`, `authToken` a string and `offline` a boolean. A production
+build requires `mastraUrl` and `agentId` (unless `offline` is `true`); only a development build (`ng serve`) lets keys the file leaves out
 keep their defaults. These keys replace the phase 1 `mastraChatUrl` (a full chat URL).
 
-The file is fetched from the absolute path `/config.json` with `cache: 'no-cache'`. If
-you deploy under a `<base href>` sub-path (for example `/app/`), serve the file at the
-host root as well, or change the loader (`load(url)` in
-`projects/demo/src/app/runtime-config.ts`) to resolve against the base href. An invalid
+The file is fetched from `config.json` relative to `<base href>`, with `cache: 'no-cache'`, so a
+build under a sub-path (`ng build demo --base-href /app/`) reads `/app/config.json`. An invalid
 file, or in a production build a missing one, stops the app before it renders: the page
 lists every problem and the console logs the `RuntimeConfigError`. A development build with
 no file logs a warning and uses the localhost defaults.
+
+## Offline demo (GitHub Pages)
+
+With `{ "offline": true }` the demo needs no backend: `projects/demo/src/app/offline/offline-mastra.ts`
+installs `createMockMastraServer` from `angular-assistant-ui/testing` as the page's `fetch` for
+the Mastra routes, seeds two threads and scripts the replies by prompt (weather card, approval,
+ask-user, reasoning with code, and a fallback that explains the demo). It is loaded lazily, so a
+server-backed build does not ship it, and the header shows an "Offline demo" badge.
+
+`.github/workflows/pages.yml` publishes this build to GitHub Pages on every push to `main`: it
+builds the demo with `--base-href /<repo>/`, writes `{ "offline": true }` to `config.json` and copies
+`index.html` to `404.html` so deep links work. To run the same build locally, build with that
+base href, write the same `config.json` into `dist/demo/browser`, and serve the folder under
+`/<repo>/`.
 
 ## Identity and auth modes
 
