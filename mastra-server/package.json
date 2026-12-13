@@ -15,12 +15,12 @@
     "@mastra/libsql": "^1.33.0",
     "@mastra/memory": "^1.42.0",
     "ai": "^7.0.173",
-    "hono": "^4.13.23",
+    "hono": "^4.13.24",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@ai-sdk/provider": "^4.0.40",
-    "@types/node": "^22.20.7",
+    "@types/node": "^22.20.8",
     "mastra": "^1.41.0",
     "typescript": "^5.5.4",
     "vitest": "^3.2.7"
